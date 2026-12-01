@@ -66,7 +66,7 @@ fn run(input: &Vec<Point>) -> (usize, usize) {
                 group_count += 1;
             }
             (Some(aa), Some(bb)) if aa != bb => {
-                for (_, v) in groups.iter_mut() {
+                for v in groups.values_mut() {
                     if *v == bb {
                         *v = aa;
                     }

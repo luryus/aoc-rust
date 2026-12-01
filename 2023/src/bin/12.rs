@@ -87,9 +87,7 @@ fn arrangements<'a>(
         // ...and there's at least one certainly undamaged spring in the group...
         if let Some((last_undamaged_pos, _)) = springs[..group_lengths[0]]
             .iter()
-            .enumerate()
-            .filter(|(_, s)| **s == Some(false))
-            .next_back()
+            .enumerate().rfind(|(_, s)| **s == Some(false))
         {
             if last_undamaged_pos == springs.len() - 1 {
                 // ...bail (this is not valid)
