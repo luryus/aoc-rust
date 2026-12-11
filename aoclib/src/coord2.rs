@@ -133,6 +133,17 @@ impl<T: Integer + CheckedSignedSub> Coord2<T> {
 
 impl<T> Coord2<T>
 where
+    T: Integer + ConstZero + StrictAddSigned + Copy,
+{
+    pub fn strict_add_signed(self, rhs: Coord2<<T as StrictAddSigned>::S>) -> Self {
+        let y = self.y.strict_add_signed(rhs.y);
+        let x = self.x.strict_add_signed(rhs.x);
+        Self { y, x }
+    }
+}
+
+impl<T> Coord2<T>
+where
     T: Integer + ConstZero + CheckedAddSigned + Copy,
 {
     pub fn checked_add_with_upper<B: Unsigned + Integer + TryFrom<T>>(
@@ -206,6 +217,19 @@ impl<T: Integer + ConstZero> Coord2<T> {
     };
 }
 
+pub trait StrictAddSigned {
+    type S: Integer + Copy;
+    fn strict_add_signed(self, other: Self::S) -> Self;
+}
+
+impl StrictAddSigned for usize {
+    type S = isize;
+    
+    fn strict_add_signed(self, other: Self::S) -> Self {
+        self.strict_add_signed(other)
+    }
+}
+
 pub trait CheckedAddSigned {
     type S: Integer + Copy;
 
@@ -213,6 +237,7 @@ pub trait CheckedAddSigned {
     where
         Self: Sized;
 }
+
 
 impl CheckedAddSigned for usize {
     type S = isize;

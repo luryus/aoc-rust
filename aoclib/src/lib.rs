@@ -276,6 +276,12 @@ pub fn print_char_ndarray(mtx: ArrayView2<char>) {
     }
 }
 
+pub fn print_byte_ndarray(mtx: ArrayView2<u8>) {
+    for r in mtx.rows() {
+        println!("{}", String::from_utf8(r.iter().copied().collect()).unwrap());
+    }
+}
+
 #[macro_export]
 macro_rules! get_test_input_file {
     ($n:expr) => {
