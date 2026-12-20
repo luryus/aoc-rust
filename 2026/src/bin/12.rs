@@ -140,7 +140,7 @@ fn find_paths_rec(
                             nc,
                             di + pd + 1,
                             next_from_dir,
-                            path_start_coord.or_else(|| Some(*from_coord)),
+                            path_start_coord.or(Some(*from_coord)),
                         ));
                     }
                 }
@@ -154,7 +154,7 @@ fn find_paths_rec(
 fn part1(input: &HashMap<u8, (Array2<u8>, Array2<u8>)>) -> usize {
     let mundane_paths: HashMap<_, _> = input
         .iter()
-        .map(|(k, (_, mund))| (*k, find_paths_mundane(&mund)))
+        .map(|(k, (_, mund))| (*k, find_paths_mundane(mund)))
         .collect();
 
     let mut rec_paths = HashMap::default();

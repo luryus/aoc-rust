@@ -20,14 +20,12 @@ impl Trace {
     }
     fn counts(&self) -> (u8, u8) {
         let (mut f, mut t) = (0, 0);
-        for d in [&self.l, &self.r, &self.u, &self.d] {
-            if let Some(x) = d {
-                if *x {
-                    t += 1
-                } else {
-                    f += 1
-                };
-            }
+        for x in [&self.l, &self.r, &self.u, &self.d].into_iter().flatten() {
+            if *x {
+                t += 1
+            } else {
+                f += 1
+            };
         }
         (f, t)
     }
@@ -225,7 +223,7 @@ fn part1(input: &Array2<Tile>) -> (Array2<Tile>, usize) {
     while dirty {
         dirty = false;
 
-        for c in (0..h).cartesian_product(0..w).map(|c| Coord2::from(c)) {
+        for c in (0..h).cartesian_product(0..w).map(Coord2::from) {
             dirty |= update(c, &mut g).unwrap();
         }
     }
@@ -257,30 +255,30 @@ fn check_neighbour(c: Coord2, dir: Coord2<isize>, g: &Array2<Tile>) -> Option<bo
 
 fn update(c: Coord2, g: &mut Array2<Tile>) -> Option<bool> {
     let mut dirty = false;
-    let new;
-    match &g[c] {
+    
+    let new = match &g[c] {
         Tile::Trace(trace) if !trace.complete() => {
             let mut t = trace.clone();
             if trace.l.is_none()
-                && let Some(l) = check_neighbour(c, Coord2::LEFT, &g)
+                && let Some(l) = check_neighbour(c, Coord2::LEFT, g)
             {
                 t.l = Some(l);
                 dirty = true;
             }
             if trace.r.is_none()
-                && let Some(r) = check_neighbour(c, Coord2::RIGHT, &g)
+                && let Some(r) = check_neighbour(c, Coord2::RIGHT, g)
             {
                 t.r = Some(r);
                 dirty = true;
             }
             if trace.u.is_none()
-                && let Some(u) = check_neighbour(c, Coord2::UP, &g)
+                && let Some(u) = check_neighbour(c, Coord2::UP, g)
             {
                 t.u = Some(u);
                 dirty = true;
             }
             if trace.d.is_none()
-                && let Some(d) = check_neighbour(c, Coord2::DOWN, &g)
+                && let Some(d) = check_neighbour(c, Coord2::DOWN, g)
             {
                 t.d = Some(d);
                 dirty = true;
@@ -289,10 +287,10 @@ fn update(c: Coord2, g: &mut Array2<Tile>) -> Option<bool> {
             if !t.valid() {
                 return None;
             }
-            new = Tile::Trace(t);
+            Tile::Trace(t)
         }
         _ => return Some(false),
-    }
+    };
     g[c] = new;
     Some(dirty)
 }
@@ -313,7 +311,7 @@ fn update_walk(start: Coord2, g: &mut Array2<Tile>) -> Option<HashSet<Coord2>> {
                     .into_iter()
                     .filter_map(|d| c.checked_add_with_upper(d, g.dim())),
             );
-        } else if updated == None {
+        } else if updated.is_none() {
             return None;
         } else if first {
             q.extend(
@@ -347,7 +345,7 @@ fn part2(mut input: Array2<Tile>) -> usize {
             for f in &fs {
                 let mut g = input.clone();
                 g[c] = Tile::Trace(f.clone());
-                let Some(changed) = update_walk(c.into(), &mut g) else {
+                let Some(changed) = update_walk(c, &mut g) else {
                     bad.push(f.clone());
                     break;
                 };
@@ -363,17 +361,17 @@ fn part2(mut input: Array2<Tile>) -> usize {
                 let good = fs.into_iter().find(|x| x != &b).clone().unwrap();
                 dirty = true;
                 input[c] = Tile::Trace(good);
-                update_walk(c.into(), &mut input);
+                update_walk(c, &mut input);
             }
         }
     }
 
     assert!(!input.iter().any(|t| t.byte() == b'.'));
-    let sum = input
+    
+    input
         .indexed_iter()
         .flat_map(|(c, v)| v.print_time().map(|t| t * (1 + c.0 + c.1 * 1000)))
-        .sum();
-    sum
+        .sum()
 }
 
 fn find_loop(ch: Coord2, g: &Array2<Tile>) -> bool {

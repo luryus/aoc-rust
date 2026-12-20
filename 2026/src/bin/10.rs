@@ -8,7 +8,7 @@ use std::{
 fn robot_shortest_path(r: Coord2, g: &Array2<u8>) -> usize {
     let mut q = VecDeque::new();
     let mut visited = HashSet::new();
-    q.push_back((Coord2::from(r), 0));
+    q.push_back((r, 0));
     while let Some((c, d)) = q.pop_front() {
         if !visited.insert(c) {
             continue;
@@ -115,11 +115,11 @@ fn find_steps_broadcast(g: &Array2<u8>) -> usize {
 }
 
 fn part1(input: &Vec<Array2<u8>>) -> usize {
-    input.iter().map(|g| find_steps(g)).product()
+    input.iter().map(find_steps).product()
 }
 
 fn part2(input: &Vec<Array2<u8>>) -> usize {
-    input.iter().map(|g| find_steps_broadcast(g)).product()
+    input.iter().map(find_steps_broadcast).product()
 }
 
 fn main() -> io::Result<()> {

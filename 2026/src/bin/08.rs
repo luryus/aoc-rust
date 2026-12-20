@@ -1,5 +1,4 @@
-use std::{borrow::Cow, io};
-use itertools::Itertools;
+use std::io;
 
 fn part1(input: &Vec<String>) -> String {
     let seed = input[0].split_once(" ").unwrap().1;

@@ -63,7 +63,7 @@ impl Instr {
             Instr::From(name, other, d) => {
                 let other_i = instructions
                     .get(other)
-                    .expect(&format!("{other} not found"));
+                    .unwrap_or_else(|| panic!("{other} not found"));
                 if let Some(other_c) = resolve_any(other_i, instructions, cache, depth_limit) {
                     let c = other_c + *d;
                     cache.insert(name.clone(), c);
@@ -142,7 +142,7 @@ impl FromStr for Instr {
 
 fn part1(input: &HashMap<String, Vec<Instr>>) -> String {
     let coord = input.get("SHOVEL").unwrap()[0]
-        .try_resolve(&input, &mut Default::default(), usize::MAX)
+        .try_resolve(input, &mut Default::default(), usize::MAX)
         .unwrap();
     format!("{},{}", coord.y, coord.x)
 }
@@ -249,7 +249,7 @@ fn solve(mtx: &mut Array2<F>) {
 
 fn read_input(lines: &[String]) -> HashMap<String, Vec<Instr>> {
     lines
-        .into_iter()
+        .iter()
         .map(|l| l.parse().unwrap())
         .map(|i: Instr| (i.name().to_owned(), i))
         .into_group_map()

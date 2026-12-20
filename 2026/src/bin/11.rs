@@ -17,15 +17,15 @@ impl FromStr for Instruction {
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         let parts: Vec<_> = s.split_ascii_whitespace().collect();
-        match parts.as_slice() {
-            &[_, _, _, "+", operand] => Ok(Self::Add(operand.parse()?)),
-            &[_, _, operand, "-", _] => Ok(Self::Sub(operand.parse()?)),
-            &[_, _, _, "+", operand, _, _, cmp, cmp_val] => Ok(Self::AddIf(
+        match *parts.as_slice() {
+            [_, _, _, "+", operand] => Ok(Self::Add(operand.parse()?)),
+            [_, _, operand, "-", _] => Ok(Self::Sub(operand.parse()?)),
+            [_, _, _, "+", operand, _, _, cmp, cmp_val] => Ok(Self::AddIf(
                 operand.parse()?,
                 cmp.chars().next().unwrap(),
                 cmp_val.parse()?,
             )),
-            &[_, _, operand, "-", _, _, _, cmp, cmp_val] => Ok(Self::SubIf(
+            [_, _, operand, "-", _, _, _, cmp, cmp_val] => Ok(Self::SubIf(
                 operand.parse()?,
                 cmp.chars().next().unwrap(),
                 cmp_val.parse()?,
@@ -132,7 +132,7 @@ fn part2(input: &Vec<String>) -> usize {
         while dirty && ranges.len() > 1 {
             dirty = false;
             let last = if ranges.len() % 2 == 1 { ranges.last().cloned() } else { None };
-            let mut new_ranges: Vec<_> = ranges.iter().tuples().flat_map(|(a, b)| merge(a.clone(), b.clone())).collect();
+            let mut new_ranges: Vec<_> = ranges.iter().tuples().flat_map(|(a, b)| merge(*a, *b)).collect();
             if let Some(l) = last {
                 new_ranges.push(l);
             }

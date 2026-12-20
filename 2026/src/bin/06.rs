@@ -75,14 +75,13 @@ fn fill_grid(connections: &ConnectionMap) -> (Array2<u16>, Coord2<isize>) {
         for _ in 0..4 {
             let pos1 = grid.indexed_iter().find(|(_, v)| **v == 1).unwrap().0;
             let d = Coord2::from(pos1).signed_sub(c1);
-            if let Some(pos2) = c2.checked_add_with_upper(d, grid.dim()) {
-                if grid[pos2] == 2 {
+            if let Some(pos2) = c2.checked_add_with_upper(d, grid.dim())
+                && grid[pos2] == 2 {
                     assert_eq!(grid[c3.checked_add_with_upper(d, grid.dim()).unwrap()], 3);
                     assert_eq!(grid[c3.checked_add_with_upper(d, grid.dim()).unwrap()], 3);
                     assert_eq!(grid[c3.checked_add_with_upper(d, grid.dim()).unwrap()], 3);
                     return (grid.into_owned(), d);
                 }
-            }
             grid.reverse_axes();
             grid.invert_axis(ndarray::Axis(0));
         }
